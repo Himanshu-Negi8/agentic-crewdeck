@@ -7,7 +7,7 @@
 `plan → build → test → review → verify`
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue)
-![Platform: macOS](https://img.shields.io/badge/platform-macOS-lightgrey)
+![Platform: macOS](https://img.shields.io/badge/tested%20on-macOS%20%2B%20iTerm-lightgrey)
 ![Status: experimental](https://img.shields.io/badge/status-experimental-orange)
 
 </div>
@@ -46,7 +46,12 @@ flowchart LR
 
 ## Install
 
-Needs macOS, [Claude Code](https://claude.com/claude-code) and tmux (`brew install tmux`). iTerm is recommended.
+> **Built and tried on macOS with iTerm.** Other setups are welcome to adopt and tweak it:
+>
+> - **Linux, or Windows through WSL:** untested. The launcher uses `sh` and tmux, so it should need little change, but you will get no desktop alerts until you edit `bin/team-notify` (for example to use `notify-send`).
+> - **Other macOS terminals:** alerts still appear, but clicking one tries to open iTerm. Change that in `bin/team-notify`.
+
+Needs [Claude Code](https://claude.com/claude-code) and tmux (`brew install tmux`). iTerm is recommended.
 
 Optional: `brew install terminal-notifier`, so that clicking an alert opens iTerm on the right pane.
 
