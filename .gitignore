@@ -1,0 +1,12 @@
+# Editors
+.idea/
+.vscode/
+
+# OS and backups
+.DS_Store
+*.bak
+*.bak.*
+
+# Local secrets
+.env
+.env.*

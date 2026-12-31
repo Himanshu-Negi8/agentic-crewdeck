@@ -1,0 +1,53 @@
+#!/bin/sh
+# Usage: team-notify <subtitle> <message> [tmux-pane]
+# With terminal-notifier, a click opens the iTerm tab showing that pane (default: the caller's pane).
+# Clicks are logged to ~/.config/team/notify.log.
+
+if [ "$1" = --focus ]; then
+  tmux_bin=$2 sock=$3 pane=$4
+  log="$HOME/.config/team/notify.log"
+  mkdir -p "${log%/*}"
+  echo "$(date '+%F %T') click pane=$pane" >>"$log"
+  "$tmux_bin" -S "$sock" select-window -t "$pane" 2>>"$log"
+  "$tmux_bin" -S "$sock" select-pane -t "$pane" 2>>"$log"
+  session=$("$tmux_bin" -S "$sock" display-message -p -t "$pane" '#{session_name}' 2>>"$log")
+  tty=$("$tmux_bin" -S "$sock" list-clients -t "=$session" -F '#{client_tty}' 2>>"$log" | head -1)
+  found=$(/usr/bin/osascript - "$tty" 2>>"$log" <<'SCRIPT'
+on run argv
+  tell application "iTerm"
+    repeat with w in windows
+      repeat with t in tabs of w
+        repeat with s in sessions of t
+          if tty of s is (item 1 of argv) then
+            select w
+            select t
+            select s
+            activate
+            return "yes"
+          end if
+        end repeat
+      end repeat
+    end repeat
+  end tell
+  return "no"
+end run
+SCRIPT
+  ) || found=error
+  echo "  tty=$tty tab-found=$found" >>"$log"
+  [ "$found" = yes ] || /usr/bin/open -b com.googlecode.iterm2
+  exit 0
+fi
+
+sub=$1 msg=$2 pane=${3:-$TMUX_PANE}
+if command -v terminal-notifier >/dev/null 2>&1; then
+  run='/usr/bin/open -b com.googlecode.iterm2'
+  if [ -n "$TMUX" ] && [ -n "$pane" ]; then
+    self=$(command -v "$0")
+    run="'$self' --focus '$(command -v tmux)' '${TMUX%%,*}' '$pane'"
+  fi
+  terminal-notifier -title "Claude team" -subtitle "$sub" -message "$msg" -sound Glass \
+    -execute "$run" >/dev/null 2>&1 && exit 0
+fi
+osascript -e 'on run argv' \
+  -e 'display notification (item 2 of argv) with title "Claude team" subtitle (item 1 of argv) sound name "Glass"' \
+  -e 'end run' "$sub" "$msg" >/dev/null 2>&1

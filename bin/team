@@ -1,0 +1,26 @@
+#!/bin/sh
+# Usage (from any project directory): team ["what you want done"]
+# Starts a Claude Code orchestrator in tmux with an `agents` status tab and a `lead` tab.
+sock=${TEAM_SOCKET:-team}
+if [ -n "$TEAM_LEAD" ]; then
+  unset TEAM_LEAD
+  export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
+  tmux select-pane -t "$TMUX_PANE" -T lead
+  if [ -n "$*" ]; then
+    claude --teammate-mode tmux "/team $*"
+  else
+    claude --teammate-mode tmux
+  fi
+  exec "${SHELL:-/bin/zsh}"
+fi
+t() { tmux -L "$sock" -f "$HOME/.config/team/tmux.conf" "$@"; }
+self=$(command -v "$0")
+name="team-$(basename "$PWD" | tr '.: ' '---')-$(printf '%s' "$PWD" | cksum | cut -d' ' -f1)"
+unset TMUX
+if t has-session -t "=$name" 2>/dev/null; then
+  [ -n "$*" ] && echo "team: session already running here; reattaching, new task ignored. Type /team in it." >&2
+else
+  t new-session -d -x 220 -y 55 -s "$name" -n lead -c "$PWD" env TEAM_LEAD=1 "$self" "$@" || exit 1
+  t new-window -d -b -t "=$name:lead" -n agents -c "$PWD" "$(dirname "$self")/team-status"
+fi
+exec tmux -L "$sock" attach-session -t "=$name"

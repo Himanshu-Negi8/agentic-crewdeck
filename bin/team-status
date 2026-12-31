@@ -1,0 +1,26 @@
+#!/bin/sh
+# Live agent list for the `agents` tab. State is inferred from each pane's visible text.
+# Sends one macOS notification each time a pane starts needing input.
+notify() { "$(dirname "$0")/team-notify" "$2" "$1 needs input" "$3"; }
+while :; do
+  out=$(tmux list-panes -s -F '#{pane_id}|#{window_name}|#{session_name}|#{pane_title}' | while IFS='|' read -r id win session title; do
+    [ "$win" = agents ] && continue
+    text=$(tmux capture-pane -p -t "$id" | grep -v '^[[:space:]]*$' | tail -15)
+    needs=
+    case $text in
+      (*"Do you want"*|*"Would you like"*|*"1. Yes"*) state='\033[33mNeeds input'; needs=1 ;;
+      (*"esc to interrupt"*) state='\033[32mWorking' ;;
+      (*) state='\033[90mIdle' ;;
+    esac
+    was=$(tmux show-options -pqv -t "$id" @needs)
+    if [ -n "$needs" ] && [ -z "$was" ]; then
+      notify "$title" "$session" "$id"
+      tmux set-option -p -t "$id" @needs 1
+    elif [ -z "$needs" ] && [ -n "$was" ]; then
+      tmux set-option -pu -t "$id" @needs
+    fi
+    printf "  %-36.36s ${state}\033[0m\n" "$title"
+  done)
+  printf '\033[H\033[2J\n  \033[1;34mCLAUDE TEAM\033[0m\n\n%s\n\n  Ctrl-b n: next tab\n' "$out"
+  sleep 2
+done
