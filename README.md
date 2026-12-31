@@ -38,7 +38,11 @@ flowchart LR
 | `code-reviewer` | Adversarial review, no edits | Opus |
 | `evaluator` | Final SHIP or REWORK | Opus |
 
-The agents are written for Go, Kubernetes operators and DynamoDB. Edit `agents/*.md` for your stack.
+> **Make the crew yours.** These agents are written for Go, Kubernetes operators and DynamoDB. Treat them as a starting point:
+>
+> - **Tweak** a file in `agents/` to match your stack and standards, then run `./install.sh` again. Edit the copy in this repo, because the installer overwrites the installed one (after backing it up).
+> - **Add** an agent as a new `agents/<name>.md`, list it in `manifest.txt`, and tell the lead when to use it in `skills/team/SKILL.md`.
+> - **Keep it per project** by putting build commands and pitfalls in that project's `AGENTS.md`, which the lead reads. Run `team init` once per project to draft it.
 
 ## Install
 
@@ -57,6 +61,7 @@ Install once, then use it from any project. Changed files are backed up before b
 
 | Command | What runs |
 |---|---|
+| `team init` | Drafts or updates this repo's `AGENTS.md` for your approval |
 | `team "<task>"` | Full crew, with plan approval |
 | `team "quick <task>"` | Engineer and reviewer |
 | `team "review"` | Reviewer only, no edits |

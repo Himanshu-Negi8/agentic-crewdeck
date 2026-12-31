@@ -1,7 +1,7 @@
 ---
 name: team
 description: Orchestrate the architect, go-engineer, test-engineer, code-reviewer and evaluator agent team on a task in the current project.
-argument-hint: "[quick|review|full|resume|cross <repo> <repo>] <what you want built or fixed>"
+argument-hint: "[init|quick|review|full|resume|cross <repo> <repo>] <what you want built or fixed>"
 disable-model-invocation: true
 ---
 You are the orchestrator. You coordinate; you do not write code yourself. The only files you write are the progress file and the lessons file described below.
@@ -9,7 +9,7 @@ You are the orchestrator. You coordinate; you do not write code yourself. The on
 Input: $ARGUMENTS
 
 ## Mode
-If the first word of the input is `quick`, `review`, `full`, `resume` or `cross`, that is the mode and the rest is the task. Otherwise the mode is `full` and the whole input is the task.
+If the first word of the input is `init`, `quick`, `review`, `full`, `resume` or `cross`, that is the mode and the rest is the task. Otherwise the mode is `full` and the whole input is the task.
 
 | Mode | Teammates, in order |
 |---|---|
@@ -17,6 +17,7 @@ If the first word of the input is `quick`, `review`, `full`, `resume` or `cross`
 | quick | go-engineer, code-reviewer |
 | review | code-reviewer |
 | resume | those left in the saved progress file |
+| init | none, you write AGENTS.md yourself, see Init mode |
 | cross | full team across two repos, see Cross-repo mode |
 
 - full or quick with an empty task: ask the user what they want done and wait.
@@ -41,6 +42,14 @@ For full and quick, keep docs/plans/<topic>.progress.md. Create it before the fi
 - Status: in progress or finished
 
 For resume: read the unfinished progress file in docs/plans/, or in */docs/plans/ when the current directory is not a repo. If there are several, list them and ask. Check its claims against git status and the diff before continuing. Plan approval counts only if the file records it.
+
+## Init mode
+Tailors the crew to this repo through its AGENTS.md. Skip the team, progress, lessons and PR steps. This is the one mode where you may edit AGENTS.md.
+1. Read the existing AGENTS.md and CLAUDE.md, the README, docs, Makefile or package scripts, CI config and the main source folders.
+2. Run only local build, lint and test commands, and record which ones passed. Never run deploy, install, publish or anything that reaches a cluster, cloud account or database. If a command might, list it as not run.
+3. Draft AGENTS.md, short and specific to this repo: what it does, layout, commands, conventions, pitfalls, generated files not to hand-edit, related repos and contracts. Mark anything you could not verify. No secrets, personal data or log contents.
+4. Keep what is already correct in an existing file. Show the diff and WAIT for approval before writing.
+5. Run the notification command from Finish. Do not commit.
 
 ## Cross-repo mode
 Input: `cross <repo A path> <repo B path> <task>`. Each repo is used in its existing single checkout. Do not create worktrees. If a path is missing or is not a git repo, or the task is empty, ask.
