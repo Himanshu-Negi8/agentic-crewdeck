@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "Notification": [
+      {"matcher": "permission_prompt|elicitation_dialog|agent_needs_input",
+       "hooks": [{"type": "command", "command": "\"$HOME/.local/bin/team-hook\" needs"}]}
+    ],
+    "UserPromptSubmit": [
+      {"hooks": [{"type": "command", "command": "\"$HOME/.local/bin/team-hook\" clear"}]}
+    ],
+    "PostToolUse": [
+      {"hooks": [{"type": "command", "command": "\"$HOME/.local/bin/team-hook\" clear"}]}
+    ],
+    "Stop": [
+      {"hooks": [{"type": "command", "command": "\"$HOME/.local/bin/team-hook\" clear"}]}
+    ]
+  }
+}

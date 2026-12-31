@@ -7,10 +7,12 @@ while :; do
     [ "$win" = agents ] && continue
     text=$(tmux capture-pane -p -t "$id" | grep -v '^[[:space:]]*$' | tail -15)
     needs=
+    # @hook is set by team-hook. The screen text is the fallback for panes without hooks.
+    hook=$(tmux show-options -pqv -t "$id" @hook)
     case $text in
       (*"Do you want"*|*"Would you like"*|*"1. Yes"*) state='\033[33mNeeds input'; needs=1 ;;
       (*"esc to interrupt"*) state='\033[32mWorking' ;;
-      (*) state='\033[90mIdle' ;;
+      (*) if [ "$hook" = needs ]; then state='\033[33mNeeds input'; needs=1; else state='\033[90mIdle'; fi ;;
     esac
     was=$(tmux show-options -pqv -t "$id" @needs)
     if [ -n "$needs" ] && [ -z "$was" ]; then

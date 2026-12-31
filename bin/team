@@ -1,22 +1,68 @@
 #!/bin/sh
-# Usage (from any project directory): team ["what you want done"]
-# Starts a Claude Code orchestrator in tmux with an `agents` status tab and a `lead` tab.
+# team ["task"]              start or reattach the crew in this folder
+# team ls                    list running crews
+# team stop [name|--all]     stop this folder's crew, a named one, or all of them
+# team wt <branch> ["task"]  run a crew on <branch> in its own git worktree
 sock=${TEAM_SOCKET:-team}
 if [ -n "$TEAM_LEAD" ]; then
   unset TEAM_LEAD
   export CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1
   tmux select-pane -t "$TMUX_PANE" -T lead
-  if [ -n "$*" ]; then
-    claude --teammate-mode tmux "/team $*"
+  [ $# -gt 0 ] && set -- "/team $*"
+  hooks="$HOME/.config/team/hooks.json"
+  if [ -f "$hooks" ]; then
+    claude --teammate-mode tmux --settings "$hooks" "$@"
   else
-    claude --teammate-mode tmux
+    claude --teammate-mode tmux "$@"
   fi
   exec "${SHELL:-/bin/zsh}"
 fi
 t() { tmux -L "$sock" -f "$HOME/.config/team/tmux.conf" "$@"; }
+session_name() {
+  printf 'team-%s-%s' "$(basename "$1" | tr '.: ' '---')" "$(printf '%s' "$1" | cksum | cut -d' ' -f1)"
+}
+die() { echo "team: $*" >&2; exit 1; }
 self=$(command -v "$0")
-name="team-$(basename "$PWD" | tr '.: ' '---')-$(printf '%s' "$PWD" | cksum | cut -d' ' -f1)"
+
+case $1 in
+  ls)
+    [ $# -eq 1 ] || die "usage: team ls"
+    t list-sessions -F '#{session_name}  #{?session_attached,attached,detached}  #{session_path}' 2>/dev/null || echo "no crews running"
+    exit 0 ;;
+  stop)
+    [ $# -le 2 ] || die "usage: team stop [name|--all]"
+    if [ "$2" = --all ]; then
+      t kill-server 2>/dev/null && echo "stopped all crews" || echo "no crews running"
+      exit 0
+    fi
+    name=${2:-$(session_name "$PWD")}
+    t has-session -t "=$name" 2>/dev/null || die "no crew named $name (see: team ls)"
+    t kill-session -t "=$name" && echo "stopped $name"
+    exit 0 ;;
+  wt)
+    branch=$2
+    [ -n "$branch" ] || die 'usage: team wt <branch> ["task"]'
+    shift 2
+    top=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git repository"
+    main=$(git -C "$top" worktree list --porcelain | sed -n '1s/^worktree //p')
+    dir=$(git -C "$top" worktree list --porcelain | awk -v b="branch refs/heads/$branch" \
+      '/^worktree /{d=substr($0,10)} $0==b{print d; exit}')
+    if [ -z "$dir" ]; then
+      dir="$main-$(printf '%s' "$branch" | tr '/.: ' '----')"
+      [ ! -e "$dir" ] || die "$dir already exists and is not a worktree for $branch"
+      if git -C "$top" rev-parse -q --verify "refs/heads/$branch" >/dev/null ||
+         git -C "$top" rev-parse -q --verify "refs/remotes/origin/$branch" >/dev/null; then
+        git -C "$top" worktree add "$dir" "$branch" || exit 1
+      else
+        git -C "$top" worktree add -b "$branch" "$dir" || exit 1
+      fi
+    fi
+    echo "team: $branch in $dir"
+    cd "$dir" || exit 1 ;;
+esac
+
 unset TMUX
+name=$(session_name "$PWD")
 if t has-session -t "=$name" 2>/dev/null; then
   [ -n "$*" ] && echo "team: session already running here; reattaching, new task ignored. Type /team in it." >&2
 else

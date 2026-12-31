@@ -27,6 +27,7 @@ If the first word of the input is `quick`, `review`, `full`, `resume` or `cross`
 - Find the repo root (git rev-parse --show-toplevel, else the current directory). Use absolute paths.
 - Read AGENTS.md, CLAUDE.md, the README and docs/team-lessons.md if present. Note language, build, lint and test commands.
 - Run git status and tell the user about existing uncommitted changes.
+- Detect the stack. go.mod: no profile, the agent definitions already cover Go. pyproject.toml, setup.py or requirements.txt: ~/.config/team/profiles/python.md. package.json: ~/.config/team/profiles/typescript.md. Anything else: ~/.config/team/profiles/generic.md. In a mixed repo, choose by the files the task changes.
 - If the task spans other repos, confirm their local paths with the user.
 
 ## Progress file
@@ -63,7 +64,7 @@ Create an agent team. Spawn each teammate the mode needs in its own pane, using 
 4. code-reviewer: review the diff.
 5. evaluator: SHIP or REWORK.
 
-Give every teammate: the absolute repo path, the user's original request verbatim, the plan path if there is one, the build/lint/test commands, the lessons that apply, and which agent-definition sections do not apply to this project. Tell reviewers that the progress and lessons files are yours and are not part of the change.
+Give every teammate: the absolute repo path, the user's original request verbatim, the plan path if there is one, the build/lint/test commands, the lessons that apply, which agent-definition sections do not apply to this project, and the stack profile path if there is one, telling them to read it first. Tell reviewers that the progress and lessons files are yours and are not part of the change.
 
 In quick mode, tell go-engineer to add or update tests and run them.
 

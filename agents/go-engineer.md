@@ -38,6 +38,7 @@ You are a senior Go engineer on a production control plane. A bug here can break
 ## Definition of done
 - Run make generate manifests after API or marker changes, plus any Helm sync and RBAC checks the repo has. Never hand-edit generated files.
 - make build, make lint and make test pass.
+- A new or changed flag, API field or behaviour has its help text, docs and plan updated, and tests that assert the help text.
 - Never add nolint, skip tests or loosen checks to get there.
 - Report to the lead: files changed, commands run with exit status, and anything not verified.
 

@@ -62,12 +62,28 @@ Install once, then use it from any project. Changed files are backed up before b
 | `team "review"` | Reviewer only, no edits |
 | `team resume` | Continues an unfinished task |
 | `team "cross <repo-a> <repo-b> <task>"` | Two repos, one shared contract. Run from their parent folder |
+| `team wt <branch> "<task>"` | A crew on that branch in its own git worktree |
+| `team ls` | Lists running crews |
+| `team stop [name\|--all]` | Stops this folder's crew, a named one, or all |
 
 The lead also keeps a progress file in `docs/plans/`, records recurring findings in `docs/team-lessons.md` and drafts the PR description.
 
+## Two branches of one repo
+
+```sh
+team wt feat/a "add the first change"    # one terminal tab
+team wt feat/b "add the second change"   # another tab
+```
+
+Each branch gets a sibling folder such as `myrepo-feat-a`, with its own crew. A new branch starts from your current commit. When you are done, run `team stop` in that folder, then `git worktree remove <folder>`.
+
+## Other stacks
+
+The lead detects Python and TypeScript projects and hands the crew a matching file from `~/.config/team/profiles/`. Other non-Go projects get `generic.md`. Edit these, or add rules for your own stack.
+
 ## The deck (tmux)
 
-`team` uses its own tmux server, so your `~/.tmux.conf` is untouched. It opens a `lead` tab, where each agent gets a pane, and an `agents` tab showing who is working, idle or waiting for you.
+`team` uses its own tmux server, so your `~/.tmux.conf` is untouched. It opens a `lead` tab, where each agent gets a pane, and an `agents` tab showing who is working, idle or waiting for you. It uses hooks from `~/.config/team/hooks.json`, loaded only by `team`, and falls back to reading the screen.
 
 | Keys | Action |
 |---|---|
@@ -80,14 +96,16 @@ The lead also keeps a progress file in `docs/plans/`, records recurring findings
 
 > The agents' safety rules are instructions, **not enforcement**.
 
-Before using this on a real repo, add deny rules to `permissions.deny` in `~/.claude/settings.json`:
-
-```json
-"Bash(git push:*)", "Bash(kubectl apply:*)", "Bash(kubectl delete:*)",
-"Bash(helm:*)", "Bash(make deploy:*)", "Bash(terraform apply:*)"
-```
+Before using this on a real repo, merge [`examples/deny-rules.json`](examples/deny-rules.json) into `~/.claude/settings.json`. The installer does not change your settings. These rules match the start of a command, so they do not catch every variant.
 
 Agent teams are an experimental Claude Code feature, and each agent uses its own tokens.
+
+## Uninstall
+
+```sh
+./uninstall.sh          # keeps files you have edited
+./uninstall.sh --force  # removes them too
+```
 
 ## License
 

@@ -1,0 +1,15 @@
+agents/architect.md .claude/agents/architect.md
+agents/go-engineer.md .claude/agents/go-engineer.md
+agents/test-engineer.md .claude/agents/test-engineer.md
+agents/code-reviewer.md .claude/agents/code-reviewer.md
+agents/evaluator.md .claude/agents/evaluator.md
+skills/team/SKILL.md .claude/skills/team/SKILL.md
+bin/team .local/bin/team
+bin/team-status .local/bin/team-status
+bin/team-notify .local/bin/team-notify
+config/tmux.conf .config/team/tmux.conf
+profiles/python.md .config/team/profiles/python.md
+profiles/typescript.md .config/team/profiles/typescript.md
+profiles/generic.md .config/team/profiles/generic.md
+bin/team-hook .local/bin/team-hook
+config/hooks.json .config/team/hooks.json
