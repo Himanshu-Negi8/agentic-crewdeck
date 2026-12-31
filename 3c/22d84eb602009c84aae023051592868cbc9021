@@ -1,0 +1,44 @@
+agents/architect.md
+  s_93d1ce866faa19::t_e139ef5fb80cf0 1-32
+.gitignore
+  s_93d1ce866faa19::t_0e4bca2d22ca83 1-12
+agents/code-reviewer.md
+  s_93d1ce866faa19::t_e139ef5fb80cf0 1-35
+skills/team/SKILL.md
+  s_93d1ce866faa19::t_e139ef5fb80cf0 1-87
+agents/evaluator.md
+  s_93d1ce866faa19::t_e139ef5fb80cf0 1-27
+config/tmux.conf
+  s_93d1ce866faa19::t_e139ef5fb80cf0 1-20
+README.md
+  s_93d1ce866faa19::t_e139ef5fb80cf0 1-94
+agents/go-engineer.md
+  s_93d1ce866faa19::t_e139ef5fb80cf0 1-50
+agents/test-engineer.md
+  s_93d1ce866faa19::t_e139ef5fb80cf0 1-42
+bin/team-status
+  s_93d1ce866faa19::t_e139ef5fb80cf0 1-26
+install.sh
+  s_93d1ce866faa19::t_e139ef5fb80cf0 1-26
+  s_93d1ce866faa19::t_b4d0e6f097ba31 27
+bin/team
+  s_93d1ce866faa19::t_e139ef5fb80cf0 1-26
+bin/team-notify
+  s_93d1ce866faa19::t_dbcc178508e65d 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3c22d84eb602009c84aae023051592868cbc9021",
+  "prompts": {},
+  "sessions": {
+    "s_93d1ce866faa19": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "103fa5a1-568d-455c-bc18-b61bf341e872",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Himanshu-Negi8 <himanshunegi3295@gmail.com>"
+    }
+  }
+}
