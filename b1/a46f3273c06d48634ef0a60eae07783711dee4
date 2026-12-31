@@ -1,0 +1,23 @@
+skills/team/SKILL.md
+  s_93d1ce866faa19::t_7985f22d138cb1 4,12,20,46-52
+  s_93d1ce866faa19::t_0175fd5f020471 53
+README.md
+  s_93d1ce866faa19::t_a2031c78806573 41-44
+  s_93d1ce866faa19::t_7985f22d138cb1 45,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b1a46f3273c06d48634ef0a60eae07783711dee4",
+  "prompts": {},
+  "sessions": {
+    "s_93d1ce866faa19": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "103fa5a1-568d-455c-bc18-b61bf341e872",
+        "model": "claude-sonnet-5-6"
+      },
+      "human_author": "Himanshu-Negi8 <35424478+Himanshu-Negi8@users.noreply.github.com>"
+    }
+  }
+}
